@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>托管助手 — 让成长看得见</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf8f3; --bg-card: #ffffff; --text: #3d2e1e;
+  --text-sub: #8b7a66; --text-light: #b8a894;
+  --primary: #f59e0b; --primary-dark: #d97706;
+  --accent: #10b981; --rose: #f43f5e;
+  --shadow: rgba(245,158,11,0.08); --border: #f0e8dd;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; font-family: 'Noto Sans SC', sans-serif; background: var(--bg); color: var(--text); }
+.slider { display: flex; height: 100vh; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.slide {
+  min-width: 100vw; height: 100vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 18px 48px; position: relative;
+  background: radial-gradient(ellipse at 0% 100%, rgba(245,158,11,0.05) 0%, transparent 50%),
+              radial-gradient(ellipse at 100% 0%, rgba(16,185,129,0.04) 0%, transparent 50%);
+}
+/* Navigation */
+.nav { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 20px; }
+.nav-btn {
+  width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-sub); font-size: 24px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s; box-shadow: 0 2px 8px var(--shadow);
+}
+.nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.nav-btn:disabled:hover { border-color: var(--border); color: var(--text-sub); }
+.page-info { color: var(--text-light); font-size: 18px; font-weight: 500; min-width: 50px; text-align: center; }
+/* Slide content */
+.slide-number { position: absolute; top: 12px; right: 24px; font-size: 64px; font-weight: 900; color: rgba(245,158,11,0.04); line-height: 1; pointer-events: none; }
+.badge { display: inline-block; padding: 6px 22px; border-radius: 20px; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.badge-amber { background: #fef3c7; color: #b45309; }
+.badge-emerald { background: #d1fae5; color: #047857; }
+.badge-rose { background: #ffe4e6; color: #be123c; }
+h1 { font-size: 100px; font-weight: 900; line-height: 1.1; margin-bottom: 2px; }
+.subtitle { font-size: 32px; color: var(--text-sub); font-weight: 400; max-width: 560px; text-align: center; line-height: 1.5; }
+.gradient-text { background: linear-gradient(135deg, #f59e0b, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.section-title { font-size: 40px; font-weight: 700; line-height: 1.2; }
+/* Pain points split */
+.split { display: flex; gap: 24px; width: 100%; max-width: 1100px; justify-content: center; }
+.split-col { flex: 1; }
+.split-col h3 { font-size: 30px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.pain-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.pain-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.pain-text { font-size: 26px; color: var(--text-sub); line-height: 1.4; }
+.vs-divider { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: var(--text-light); }
+.vs-divider::before, .vs-divider::after { content: ''; width: 1px; height: 20px; background: var(--border); }
+/* Feature detail (replaces card grid) */
+.feature-switcher { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; }
+.feature-btn {
+  padding: 10px 24px; border-radius: 24px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-sub); cursor: pointer; font-size: 19px; font-weight: 500;
+  transition: all 0.25s; font-family: inherit;
+}
+.feature-btn:hover { border-color: var(--primary); color: var(--primary); }
+.feature-btn.active { background: #fef3c7; border-color: var(--primary); color: #b45309; font-weight: 700; }
+.feature-detail-box {
+  width: 100%; max-width: 950px; padding: 36px 40px; border-radius: 16px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  box-shadow: 0 4px 20px var(--shadow); flex: 1; max-height: none; overflow-y: auto;
+}
+.feature-detail-icon { font-size: 56px; margin-bottom: 8px; }
+.feature-detail-box h3 { font-size: 34px; margin-bottom: 6px; }
+.feature-desc { font-size: 24px; color: var(--text-sub); line-height: 1.6; margin-bottom: 14px; }
+.feature-list { list-style: none; padding: 0; }
+.feature-list li {
+  font-size: 22px; color: var(--text-sub); padding: 8px 0; padding-left: 28px;
+  position: relative; line-height: 1.5; border-bottom: 1px solid var(--border);
+}
+.feature-list li:last-child { border-bottom: none; }
+.feature-list li::before { content: '✓'; position: absolute; left: 0; color: var(--primary); font-weight: 700; }
+/* Example report card */
+.report-card { background: #fdf8f3; border-radius: 12px; padding: 24px 28px; border: 1px solid var(--border); }
+.report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.report-student { font-size: 24px; font-weight: 700; }
+.report-date { font-size: 17px; color: var(--text-light); }
+.report-subject { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.04); }
+.report-subject:last-child { border-bottom: none; }
+.report-subj-name { font-size: 22px; font-weight: 500; min-width: 60px; }
+.report-bar { flex: 1; height: 32px; background: #f0e8dd; border-radius: 14px; overflow: hidden; position: relative; }
+.report-bar-fill { height: 100%; border-radius: 14px; transition: width 0.6s; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; font-size: 15px; color: #fff; font-weight: 700; }
+.report-comment { margin-top: 14px; padding: 14px 18px; background: #fff; border-radius: 8px; border-left: 3px solid var(--primary); font-size: 19px; color: var(--text-sub); line-height: 1.6; }
+/* Chart example */
+.chart { padding: 4px 0; }
+.chart-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.chart-label { font-size: 21px; font-weight: 500; min-width: 60px; }
+.chart-bar { flex: 1; height: 36px; background: #f0e8dd; border-radius: 16px; overflow: hidden; position: relative; }
+.chart-bar-fill { height: 100%; border-radius: 16px; display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font-size: 16px; color: #fff; font-weight: 700; transition: width 0.6s; }
+.chart-week { font-size: 19px; color: var(--text-light); margin-bottom: 12px; }
+.chart-legend { display: flex; gap: 24px; margin-top: 12px; font-size: 18px; color: var(--text-sub); }
+.legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; }
+/* Timeline example */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before { content: ''; position: absolute; left: 6px; top: 4px; bottom: 4px; width: 2px; background: var(--border); }
+.timeline-item { position: relative; padding-bottom: 20px; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot { position: absolute; left: -27px; top: 6px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--primary); background: var(--bg-card); }
+.timeline-dot.green { border-color: var(--accent); }
+.timeline-dot.blue { border-color: #0284c7; }
+.timeline-date { font-size: 16px; color: var(--text-light); margin-bottom: 2px; }
+.timeline-title { font-size: 21px; font-weight: 700; margin-bottom: 2px; }
+.timeline-desc { font-size: 18px; color: var(--text-sub); line-height: 1.5; }
+/* AI demo */
+.demo-box { display: flex; gap: 20px; width: 100%; max-width: 1100px; margin-top: 10px; flex: 1; max-height: 480px; }
+.demo-left, .demo-right { flex: 1; padding: 20px 24px; border-radius: 12px; display: flex; flex-direction: column; }
+.demo-left { background: var(--bg-card); border: 1px solid var(--border); }
+.demo-right { background: linear-gradient(135deg, #fef3c7, #ffedd5); border: 1px solid #fde68a; position: relative; }
+.demo-label { font-size: 17px; color: var(--text-light); margin-bottom: 6px; font-weight: 700; letter-spacing: 1px; }
+.demo-input { font-size: 24px; color: var(--text); line-height: 1.6; padding: 14px; background: #fdf8f3; border-radius: 8px; border: 1px solid var(--border); }
+.demo-output { font-size: 23px; color: var(--text); line-height: 1.6; flex: 1; overflow-y: auto; }
+/* AI scenario buttons */
+.ai-scenarios { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.ai-scenario-btn {
+  padding: 8px 22px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-sub); cursor: pointer; font-size: 17px; font-weight: 500;
+  transition: all 0.25s; font-family: inherit;
+}
+.ai-scenario-btn:hover { border-color: var(--primary); color: var(--primary); }
+.ai-scenario-btn.active { background: #fef3c7; border-color: var(--primary); color: #b45309; font-weight: 700; }
+/* Photo album */
+.album-grid { display: flex; gap: 12px; margin-top: 10px; max-width: 1500px; width: 100%; justify-content: center; }
+.album-item {
+  flex: 1; aspect-ratio: 4/3; border-radius: 12px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 12px; text-align: center; transition: transform 0.3s;
+}
+.album-item:hover { transform: translateY(-3px); }
+.album-icon { font-size: 46px; margin-bottom: 4px; }
+.album-label { font-size: 22px; color: var(--text-sub); }
+.album-label small { font-size: 17px; color: var(--text-light); }
+/* Ending */
+.cta-title { font-size: 64px; font-weight: 900; margin-bottom: 4px; text-align: center; line-height: 1.15; }
+.cta-sub { font-size: 26px; color: var(--text-sub); margin-bottom: 16px; }
+.cta-btn {
+  display: inline-block; padding: 18px 54px; border-radius: 30px;
+  background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff;
+  font-size: 20px; font-weight: 700; text-decoration: none;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.3); }
+.stats { display: flex; gap: 56px; margin-bottom: 16px; }
+.stat { text-align: center; }
+.stat-num { font-size: 38px; font-weight: 900; }
+.stat-label { font-size: 18px; color: var(--text-light); }
+/* Hint */
+.hint { margin-top: 12px; font-size: 18px; color: var(--text-light); text-align: center; }
+/* Workflow steps */
+.steps { display: flex; align-items: center; gap: 8px; max-width: 1400px; width: 100%; margin-top: 4px; flex: 1; justify-content: center; }
+.phone-mock { flex: 1; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+.phone-frame { width: 100%; background: #1a1a2e; border-radius: 36px; padding: 12px; box-shadow: 0 8px 40px rgba(0,0,0,0.15); height: 660px; display: flex; flex-direction: column; }
+.phone-screen { background: #fff; border-radius: 26px; overflow: hidden; flex: 1; display: flex; flex-direction: column; }
+.phone-top { background: #1a1a2e; padding: 10px 18px; display: flex; justify-content: space-between; color: #fff; font-size: 15px; font-weight: 600; }
+.phone-body { flex: 1; padding: 16px 20px; display: flex; flex-direction: column; min-height: 340px; justify-content: center; }
+.phone-label { margin-top: 10px; font-size: 26px; font-weight: 700; color: var(--text); text-align: center; }
+.step-arrow { font-size: 40px; color: var(--text-light); margin-bottom: 24px; }
+/* Camera screen */
+.camera-ui { background: linear-gradient(135deg, #1e293b, #334155); border-radius: 12px; padding: 28px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.camera-icon { font-size: 64px; margin-bottom: 14px; }
+.camera-btn { width: 72px; height: 72px; border-radius: 50%; border: 4px solid #fff; margin: 14px auto; }
+.task-list { margin-top: 10px; }
+.camera-hint { font-size: 18px; color: #94a3b8; margin-top: 8px; }
+.task-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 17px; }
+.task-row .check { width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #fff; }
+.task-row .check.done { background: #10b981; }
+/* AI gen screen */
+.ai-gen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px 0; }
+.ai-spinner { width: 48px; height: 48px; border: 4px solid #fef3c7; border-top-color: #f59e0b; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-gen-text { font-size: 18px; color: #92400e; font-weight: 600; }
+.ai-mini-report { background: #fffbeb; border-radius: 12px; padding: 14px 18px; width: 100%; border: 1px solid #fde68a; }
+.ai-mini-report .mini-h { font-size: 17px; font-weight: 700; color: #92400e; margin-bottom: 8px; }
+.ai-mini-report .mini-row { display: flex; justify-content: space-between; font-size: 15px; padding: 4px 0; }
+.ai-mini-report .mini-bar { height: 8px; background: #f0e8dd; border-radius: 4px; flex: 1; margin: 0 10px; align-self: center; }
+.ai-mini-report .mini-fill { height: 100%; border-radius: 4px; }
+/* Share screen */
+.share-ui { flex: 1; display: flex; flex-direction: column; }
+.share-header { font-size: 18px; font-weight: 700; color: var(--text); text-align: center; padding: 8px 0 12px; border-bottom: 1px solid #f0e8dd; }
+.share-contacts { display: flex; gap: 16px; padding: 14px 0; justify-content: center; }
+.share-contact { text-align: center; }
+.share-avatar { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 4px; }
+.share-name { font-size: 14px; color: var(--text-sub); }
+.share-av-green { background: #d1fae5; }
+.share-av-blue { background: #dbeafe; }
+.share-av-amber { background: #fef3c7; }
+.share-sent { background: #f0fdf4; border-radius: 8px; padding: 10px 14px; margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 16px; color: #047857; }
+.share-link { background: #fdf8f3; border: 1px dashed #d1d5db; border-radius: 8px; padding: 10px 14px; font-size: 15px; color: var(--text-sub); margin-top: 8px; }
+/* Comparison table */
+.comparison { display: flex; gap: 24px; max-width: 1100px; width: 100%; margin-top: 6px; flex: 1; }
+.comp-col { flex: 1; border-radius: 14px; padding: 20px 24px; display: flex; flex-direction: column; }
+.comp-col.old { background: #fef2f2; border: 1px solid #fecaca; }
+.comp-col.new { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.comp-header { font-size: 26px; font-weight: 700; text-align: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.comp-header.old { color: #dc2626; }
+.comp-header.new { color: #16a34a; }
+.comp-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.04); }
+.comp-row:last-child { border-bottom: none; }
+.comp-tag { font-size: 14px; font-weight: 700; min-width: 80px; padding: 2px 10px; border-radius: 6px; text-align: center; }
+.comp-tag.old { background: #fecaca; color: #991b1b; }
+.comp-tag.new { background: #bbf7d0; color: #166534; }
+.comp-text { font-size: 20px; color: var(--text-sub); line-height: 1.4; }
+/* Testimonials */
+.testimonials { display: flex; gap: 16px; max-width: 1100px; width: 100%; margin-top: 6px; }
+.testimonial-card { flex: 1; background: var(--bg-card); border-radius: 14px; padding: 20px 22px; border: 1px solid var(--border); box-shadow: 0 4px 20px var(--shadow); display: flex; flex-direction: column; }
+.testi-quote { font-size: 32px; color: var(--primary); margin-bottom: 4px; }
+.testi-text { font-size: 18px; color: var(--text); line-height: 1.6; }
+.testi-author { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.testi-avatar { width: 44px; height: 44px; border-radius: 50%; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.testi-name { font-size: 17px; font-weight: 700; }
+.testi-role { font-size: 14px; color: var(--text-light); }
+/* AI Tech */
+.ai-tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 950px; width: 100%; margin-top: 6px; flex: 1; align-content: center; }
+.ai-tech-card { background: var(--bg-card); border-radius: 14px; padding: 20px 24px; border: 1px solid var(--border); box-shadow: 0 4px 20px var(--shadow); text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.ai-tech-card.highlight { border-color: #fde68a; background: linear-gradient(135deg, #fff, #fffbeb); }
+.ai-tech-icon { font-size: 44px; margin-bottom: 6px; }
+.ai-tech-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.ai-tech-desc { font-size: 18px; color: var(--text-sub); line-height: 1.5; max-width: 340px; margin: 0 auto; }
+.ai-tech-badge { display: inline-block; padding: 3px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff; margin-bottom: 6px; }
+.ai-tech-footer { margin-top: 10px; display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.ai-tech-tag { display: flex; align-items: center; gap: 6px; font-size: 16px; color: var(--text-sub); }
+.ai-tech-tag strong { color: var(--text); }
+/* Security */
+.security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 900px; width: 100%; margin-top: 6px; flex: 1; align-content: center; }
+.security-item { background: var(--bg-card); border-radius: 14px; padding: 20px 22px; border: 1px solid var(--border); box-shadow: 0 4px 20px var(--shadow); text-align: center; }
+.security-icon { font-size: 40px; margin-bottom: 6px; }
+.security-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.security-desc { font-size: 17px; color: var(--text-sub); line-height: 1.5; max-width: 300px; margin: 0 auto; }
+
+</style>
+</head>
+<body>
+
+<div class="slider" id="slider">
+
+  <!-- Slide 1: Cover -->
+  <div class="slide active">
+    <span class="slide-number" style="font-size:100px;">01</span>
+    <div class="badge badge-amber" style="font-size:28px;padding:10px 36px;">产品创意</div>
+    <h1 class="gradient-text" style="font-size:170px;">托管助手</h1>
+    <p style="font-size:100px;font-weight:900;color:#92400e;margin-bottom:2px;">让成长看得见</p>
+    <p class="subtitle" style="max-width:600px;font-size:38px;">每天 30 秒，给家长一份看得见的成长报告</p>
+    <div class="hint" style="font-size:22px;">⌨ 方向键翻页</div>
+  </div>
+
+  <!-- Slide 2: Pain Points -->
+  <div class="slide" style="padding:18px 24px;">
+    <span class="slide-number">02</span>
+    <div class="badge badge-rose" style="font-size:24px;padding:8px 30px;">为什么做</div>
+    <p class="section-title" style="margin-bottom:14px;font-size:50px;">托管班和家长之间，缺少一座桥</p>
+    <div class="split" style="max-width:1250px;gap:16px;">
+      <div class="split-col">
+        <h3 style="font-size:36px;">🏫 托管班的困惑</h3>
+        <div class="pain-item">
+          <div class="pain-icon" style="width:44px;height:44px;font-size:20px;background:#fef2f2;color:#dc2626;">✕</div>
+          <div class="pain-text" style="font-size:30px;">每天手工写反馈，累且效率低</div>
+        </div>
+        <div class="pain-item">
+          <div class="pain-icon" style="width:44px;height:44px;font-size:20px;background:#fef2f2;color:#dc2626;">✕</div>
+          <div class="pain-text" style="font-size:30px;">家长总在微信问"孩子作业做完了吗"</div>
+        </div>
+        <div class="pain-item">
+          <div class="pain-icon" style="width:44px;height:44px;font-size:20px;background:#fef2f2;color:#dc2626;">✕</div>
+          <div class="pain-text" style="font-size:30px;">做了很多工作，家长却"看不见"</div>
+        </div>
+      </div>
+      <div class="vs-divider" style="font-size:26px;">VS</div>
+      <div class="split-col">
+        <h3 style="font-size:36px;">👨‍👩‍👧 家长的焦虑</h3>
+        <div class="pain-item">
+          <div class="pain-icon" style="width:44px;height:44px;font-size:20px;background:#fef2f2;color:#dc2626;">✕</div>
+          <div class="pain-text" style="font-size:30px;">不知道孩子每天在托管班学了什么</div>
+        </div>
+        <div class="pain-item">
+          <div class="pain-icon" style="width:44px;height:44px;font-size:20px;background:#fef2f2;color:#dc2626;">✕</div>
+          <div class="pain-text" style="font-size:30px;">看不到孩子的进步和不足</div>
+        </div>
+        <div class="pain-item">
+          <div class="pain-icon" style="width:44px;height:44px;font-size:20px;background:#fef2f2;color:#dc2626;">✕</div>
+          <div class="pain-text" style="font-size:30px;">交完钱就"失联"，不了解日常情况</div>
+        </div>
+      </div>
+    </div>
+    <div class="hint" style="font-size:22px;">需要一个让双方都满意的解决方案 →</div>
+  </div>
+
+  <!-- Slide 3: Core Features (interactive examples) -->
+  <div class="slide">
+    <span class="slide-number">03</span>
+    <div class="badge badge-amber">核心功能</div>
+    <p class="section-title" style="margin-bottom:2px;">三大核心能力</p>
+    <p class="subtitle" style="margin-bottom:2px;">点击下方按钮，查看每个功能的实际效果</p>
+    <div class="feature-switcher">
+      <button class="feature-btn active" onclick="switchFeature(0)">📋 每日学习报告</button>
+      <button class="feature-btn" onclick="switchFeature(1)">📈 学习趋势分析</button>
+      <button class="feature-btn" onclick="switchFeature(2)">📖 专属成长档案</button>
+      <button class="feature-btn" onclick="switchFeature(3)">🤖 AI 个性化学习</button>
+    </div>
+    <div class="feature-detail-box" id="featureDetail"></div>
+  </div>
+
+  <!-- Slide 4: AI 写反馈 -->
+  <div class="slide">
+    <span class="slide-number">04</span>
+    <div class="badge badge-amber">亮点功能</div>
+    <p class="section-title" style="margin-bottom:2px;">AI 智能写反馈</p>
+    <p class="subtitle" style="margin-bottom:2px;">点击下方场景，体验 AI 自动生成</p>
+    <div class="demo-box">
+      <div class="demo-left">
+        <div class="demo-label">📝 老师输入</div>
+        <div class="demo-input" id="aiInput">"小明今天数学作业全对，但语文生字听写错了3个，英语朗读表现不错。"</div>
+      </div>
+      <div class="demo-right">
+        <div class="demo-label" style="margin-bottom:4px;">✨ AI 自动生成</div>
+        <div class="ai-scenarios">
+          <button class="ai-scenario-btn active" onclick="switchScenario(0)">📐 数学优秀</button>
+          <button class="ai-scenario-btn" onclick="switchScenario(1)">📖 语文欠佳</button>
+          <button class="ai-scenario-btn" onclick="switchScenario(2)">🔤 英语进步</button>
+          <button class="ai-scenario-btn" onclick="switchScenario(3)">🌟 综合表现</button>
+        </div>
+        <div class="demo-output" id="aiOutput">
+"小明妈妈您好！今天小明的数学作业完成得非常好，全部正确，值得表扬👍<br><br>
+语文生字听写错了3个，主要集中在"碧、澄、襟"这几个字，周末可以再巩固一下。<br><br>
+英语朗读表现很棒，声音洪亮、发音标准，继续保持！<br><br>
+明天我们会针对语文生字做一次复习，请您放心。"
+        </div>
+      </div>
+    </div>
+    <p class="hint">⚡ 老师口述即可，AI 自动润色，每条反馈不到 10 秒</p>
+  </div>
+
+  <!-- Slide 5: AI Technology -->
+  <div class="slide">
+    <span class="slide-number">05</span>
+    <div class="badge badge-amber">技术实力</div>
+    <p class="section-title" style="margin-bottom:2px;">AI 助力学习，让每个孩子都被看见</p>
+    <p class="subtitle" style="margin-bottom:2px;">不是冷冰冰的技术，而是更懂孩子的学习伙伴</p>
+    <div class="ai-tech-grid">
+      <div class="ai-tech-card highlight">
+        <div class="ai-tech-icon">🎯</div>
+        <div class="ai-tech-title">快速定位薄弱点</div>
+        <div class="ai-tech-desc">AI 自动分析错题，找到孩子真正需要加强的地方，不做无用功</div>
+      </div>
+      <div class="ai-tech-card">
+        <div class="ai-tech-icon">📈</div>
+        <div class="ai-tech-title">进步看得见</div>
+        <div class="ai-tech-desc">每一次进步都被记录，孩子看到自己的成长曲线，越来越有自信</div>
+      </div>
+      <div class="ai-tech-card">
+        <div class="ai-tech-icon">✨</div>
+        <div class="ai-tech-title">专属学习方案</div>
+        <div class="ai-tech-desc">根据每个孩子的情况量身定制学习建议，学习效率翻倍</div>
+      </div>
+      <div class="ai-tech-card">
+        <div class="ai-tech-icon">💝</div>
+        <div class="ai-tech-title">有温度的反馈</div>
+        <div class="ai-tech-desc">AI 生成鼓励式评语，让孩子感受到被关注和认可，爱上学习</div>
+      </div>
+    </div>
+    <div class="ai-tech-footer">
+      <span class="ai-tech-tag">🎯 孩子 <strong>更自信</strong></span>
+      <span class="ai-tech-tag">📈 学习 <strong>更高效</strong></span>
+      <span class="ai-tech-tag">💝 家长 <strong>更放心</strong></span>
+    </div>
+    <p class="hint">🤖 AI 不是为了取代老师，而是让每个孩子都得到更多关注</p>
+  </div>
+
+  <!-- Slide 6: Activity Album -->
+  <div class="slide">
+    <span class="slide-number">06</span>
+    <div class="badge badge-emerald" style="font-size:24px;padding:8px 30px;">活动记录</div>
+    <p class="section-title" style="margin-bottom:10px;font-size:50px;">活动相册</p>
+    <p class="subtitle" style="margin-bottom:6px;font-size:38px;">记录托管班的每个精彩瞬间</p>
+    <div class="album-grid" style="gap:16px;">
+      <div class="album-item" style="padding:20px;">
+        <div class="album-icon" style="font-size:58px;margin-bottom:8px;">🎨</div>
+        <div class="album-label" style="font-size:28px;">绘画比赛<br><small style="font-size:21px;color:var(--text-light);">2025年12月</small></div>
+      </div>
+      <div class="album-item" style="padding:20px;">
+        <div class="album-icon" style="font-size:58px;margin-bottom:8px;">🎄</div>
+        <div class="album-label" style="font-size:28px;">圣诞派对<br><small style="font-size:21px;color:var(--text-light);">2025年12月</small></div>
+      </div>
+      <div class="album-item" style="padding:20px;">
+        <div class="album-icon" style="font-size:58px;margin-bottom:8px;">🏀</div>
+        <div class="album-label" style="font-size:28px;">户外活动<br><small style="font-size:21px;color:var(--text-light);">2026年3月</small></div>
+      </div>
+      <div class="album-item" style="padding:20px;">
+        <div class="album-icon" style="font-size:58px;margin-bottom:8px;">🎂</div>
+        <div class="album-label" style="font-size:28px;">集体生日<br><small style="font-size:21px;color:var(--text-light);">2026年4月</small></div>
+      </div>
+      <div class="album-item" style="padding:20px;">
+        <div class="album-icon" style="font-size:58px;margin-bottom:8px;">📚</div>
+        <div class="album-label" style="font-size:28px;">读书会<br><small style="font-size:21px;color:var(--text-light);">2026年5月</small></div>
+      </div>
+    </div>
+    <p class="hint" style="font-size:22px;">📸 上传照片 → 自动生成翻页相册 → 一键分享给家长</p>
+  </div>
+
+  <!-- Slide 7: 家长端体验 -->
+  <div class="slide">
+    <span class="slide-number">07</span>
+    <div class="badge badge-amber" style="font-size:24px;padding:8px 30px;">家长端体验</div>
+    <p class="section-title" style="margin-bottom:2px;font-size:50px;">家长收到的样子</p>
+    <p class="subtitle" style="margin-bottom:2px;font-size:38px;">每天打开手机就能看到孩子的成长</p>
+    <div class="steps" style="margin-top:0;">
+      <div class="phone-mock">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-top"><span>9:41</span><span>🔋</span></div>
+            <div class="phone-body" style="justify-content:flex-start;padding:12px 14px;">
+              <div style="background:#f0fdf4;border-radius:12px;padding:12px;border:1px solid #bbf7d0;margin-bottom:8px;">
+                <div style="font-size:13px;color:#16a34a;font-weight:700;margin-bottom:4px;">📩 来自 托管助手</div>
+                <div style="font-size:16px;font-weight:700;color:var(--text);">小明的今日学习报告已生成 ✨</div>
+                <div style="background:#fff;border-radius:8px;padding:10px;margin-top:8px;">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0;"><span>数学</span><span style="color:#10b981;font-weight:700;">95%</span></div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0;"><span>语文</span><span style="color:#f59e0b;font-weight:700;">72%</span></div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0;"><span>英语</span><span style="color:#0284c7;font-weight:700;">88%</span></div>
+                </div>
+              </div>
+              <div style="background:#fef3c7;border-radius:12px;padding:12px;border:1px solid #fde68a;">
+                <div style="font-size:13px;color:#b45309;font-weight:700;margin-bottom:4px;">👩 小明妈妈</div>
+                <div style="font-size:14px;color:var(--text);line-height:1.5;">老师点评：今天数学全部正确，语文生字需要再巩固，英语朗读很棒！😊</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label" style="font-size:22px;">📩 收到通知</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="phone-mock">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-top"><span>9:41</span><span>🔋</span></div>
+            <div class="phone-body" style="justify-content:flex-start;padding:12px 14px;">
+              <div style="text-align:center;margin-bottom:8px;">
+                <div style="font-size:16px;font-weight:900;color:var(--text);">📋 学习报告</div>
+                <div style="font-size:12px;color:var(--text-light);">2026年5月28日</div>
+              </div>
+              <div style="background:#fdf8f3;border-radius:10px;padding:10px 12px;border:1px solid var(--border);">
+                <div style="font-size:14px;font-weight:700;margin-bottom:6px;">👦 小明</div>
+                <div style="display:flex;align-items:center;gap:6px;padding:4px 0;"><span style="font-size:13px;font-weight:500;min-width:38px;">数学</span><div style="flex:1;height:18px;background:#f0e8dd;border-radius:9px;overflow:hidden;"><div style="height:100%;width:95%;background:#10b981;border-radius:9px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:11px;color:#fff;font-weight:700;">95%</div></div></div>
+                <div style="display:flex;align-items:center;gap:6px;padding:4px 0;"><span style="font-size:13px;font-weight:500;min-width:38px;">语文</span><div style="flex:1;height:18px;background:#f0e8dd;border-radius:9px;overflow:hidden;"><div style="height:100%;width:72%;background:#f59e0b;border-radius:9px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:11px;color:#fff;font-weight:700;">72%</div></div></div>
+                <div style="display:flex;align-items:center;gap:6px;padding:4px 0;"><span style="font-size:13px;font-weight:500;min-width:38px;">英语</span><div style="flex:1;height:18px;background:#f0e8dd;border-radius:9px;overflow:hidden;"><div style="height:100%;width:88%;background:#0284c7;border-radius:9px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:11px;color:#fff;font-weight:700;">88%</div></div></div>
+              </div>
+              <div style="margin-top:6px;background:#fffbeb;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text-sub);line-height:1.5;border-left:3px solid var(--primary);">
+                💬 数学作业全部正确，解题思路清晰；语文生字听写错了3个，周末可以再练练；英语朗读表现很棒！
+              </div>
+              <div style="margin-top:6px;text-align:center;font-size:11px;color:var(--text-light);">📱 托管助手 · 让成长看得见</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label" style="font-size:22px;">📊 查看报告</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="phone-mock">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-top"><span>9:41</span><span>🔋</span></div>
+            <div class="phone-body" style="justify-content:flex-start;padding:12px 14px;">
+              <div style="text-align:center;margin-bottom:8px;">
+                <div style="font-size:16px;font-weight:900;color:var(--text);">🌟 成长档案</div>
+                <div style="font-size:12px;color:var(--text-light);">小明的成长足迹</div>
+              </div>
+              <div class="parent-timeline" style="flex:1;">
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  <div style="width:3px;background:#f59e0b;border-radius:2px;flex-shrink:0;"></div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-light);">2026年5月</div>
+                    <div style="font-size:14px;font-weight:700;">🏆 荣获"作业之星"</div>
+                    <div style="font-size:12px;color:var(--text-sub);">连续两周作业全勤，正确率高</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  <div style="width:3px;background:#10b981;border-radius:2px;flex-shrink:0;"></div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-light);">2026年4月</div>
+                    <div style="font-size:14px;font-weight:700;">🎨 绘画比赛参与奖</div>
+                    <div style="font-size:12px;color:var(--text-sub);">作品"我的家园"色彩搭配很棒</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <div style="width:3px;background:#0284c7;border-radius:2px;flex-shrink:0;"></div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-light);">2026年3月</div>
+                    <div style="font-size:14px;font-weight:700;">📝 数学月考进步奖</div>
+                    <div style="font-size:12px;color:var(--text-sub);">成绩从72分提升到85分</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label" style="font-size:22px;">🌟 成长档案</div>
+      </div>
+    </div>
+    <p class="hint" style="font-size:22px;">👨‍👩‍👧 家长每天打开手机就能看到孩子的进步</p>
+  </div>
+
+  <!-- Slide 8: Workflow -->
+  <div class="slide">
+    <span class="slide-number">08</span>
+    <div class="badge badge-amber">使用流程</div>
+    <p class="section-title" style="margin-bottom:2px;">简单三步，轻松上手</p>
+    <p class="subtitle" style="margin-bottom:2px;">老师每天只需 30 秒</p>
+    <div class="steps">
+      <div class="phone-mock">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-top"><span>9:41</span><span>🔋</span></div>
+            <div class="phone-body">
+              <div class="camera-ui">
+                <div class="camera-icon">📸</div>
+                <div style="font-size:17px;color:#fff;font-weight:600;">点击拍照</div>
+                <div class="camera-btn"></div>
+                <div class="camera-hint">拍下作业和活动</div>
+              </div>
+              <div class="task-list">
+                <div class="task-row"><span class="check done">✓</span><span style="font-size:15px;">数学作业 ✓</span></div>
+                <div class="task-row"><span class="check done">✓</span><span style="font-size:15px;">语文作业 ✓</span></div>
+                <div class="task-row"><span class="check done">✓</span><span style="font-size:15px;">英语朗读 ✓</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">📸 拍照记录</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="phone-mock">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-top"><span>9:41</span><span>🔋</span></div>
+            <div class="phone-body">
+              <div class="ai-gen">
+                <div class="ai-spinner"></div>
+                <div class="ai-gen-text">AI 生成报告中...</div>
+                <div style="margin-top:8px;width:100%;">
+                  <div class="ai-mini-report">
+                    <div class="mini-h">📋 今日学习报告</div>
+                    <div class="mini-row"><span>数学</span><div class="mini-bar"><div class="mini-fill" style="width:95%;background:#10b981;"></div></div><span style="color:#10b981;">95%</span></div>
+                    <div class="mini-row"><span>语文</span><div class="mini-bar"><div class="mini-fill" style="width:72%;background:#f59e0b;"></div></div><span style="color:#f59e0b;">72%</span></div>
+                    <div class="mini-row"><span>英语</span><div class="mini-bar"><div class="mini-fill" style="width:88%;background:#0284c7;"></div></div><span style="color:#0284c7;">88%</span></div>
+                  </div>
+                </div>
+                <div style="margin-top:10px;font-size:17px;color:#10b981;font-weight:600;">✓ 生成完毕</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">🤖 AI 智能生成</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="phone-mock">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-top"><span>9:41</span><span>🔋</span></div>
+            <div class="phone-body">
+              <div class="share-ui">
+                <div class="share-header">分享到</div>
+                <div class="share-contacts">
+                  <div class="share-contact"><div class="share-avatar share-av-green">👩</div><div class="share-name">妈妈</div></div>
+                  <div class="share-contact"><div class="share-avatar share-av-blue">👨</div><div class="share-name">爸爸</div></div>
+                  <div class="share-contact"><div class="share-avatar share-av-amber">👴</div><div class="share-name">奶奶</div></div>
+                  <div class="share-contact"><div class="share-avatar share-av-green">👩‍🏫</div><div class="share-name">班级群</div></div>
+                </div>
+                <div class="share-sent">✓ 已发送给 妈妈 · 爸爸</div>
+                <div class="share-link">🔗 报告链接已复制 · 可分享到朋友圈</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">📱 一键分享</div>
+      </div>
+    </div>
+    <p class="hint">🔁 每天 30 秒，轻松记录孩子的成长</p>
+  </div>
+
+  <!-- Slide 9: Comparison -->
+  <div class="slide">
+    <span class="slide-number">09</span>
+    <div class="badge badge-emerald">对比</div>
+    <p class="section-title" style="margin-bottom:2px;">为什么选择托管助手？</p>
+    <p class="subtitle" style="margin-bottom:2px;">传统托管 vs 使用托管助手</p>
+    <div class="comparison">
+      <div class="comp-col old">
+        <div class="comp-header old">❌ 传统托管</div>
+        <div class="comp-row"><span class="comp-tag old">沟通方式</span><span class="comp-text">微信文字/语音，零散混乱</span></div>
+        <div class="comp-row"><span class="comp-tag old">反馈耗时</span><span class="comp-text">每天手工写反馈，30 分钟起步</span></div>
+        <div class="comp-row"><span class="comp-tag old">成长记录</span><span class="comp-text">没有系统存档，过眼就忘</span></div>
+        <div class="comp-row"><span class="comp-tag old">专业形象</span><span class="comp-text">家长觉得"只是看孩子的"</span></div>
+        <div class="comp-row"><span class="comp-tag old">技术含量</span><span class="comp-text">全靠人工经验，无数据支撑</span></div>
+      </div>
+      <div class="comp-col new">
+        <div class="comp-header new">✅ 托管助手</div>
+        <div class="comp-row"><span class="comp-tag new">沟通方式</span><span class="comp-text">精美报告卡，一目了然</span></div>
+        <div class="comp-row"><span class="comp-tag new">反馈耗时</span><span class="comp-text">AI 30 秒生成，轻松高效</span></div>
+        <div class="comp-row"><span class="comp-tag new">成长记录</span><span class="comp-text">自动归档，随时可翻阅</span></div>
+        <div class="comp-row"><span class="comp-tag new">专业形象</span><span class="comp-text">家长觉得"这家托管很专业"</span></div>
+        <div class="comp-row"><span class="comp-tag new">技术含量</span><span class="comp-text">AI 大数据分析，持续进化</span></div>
+      </div>
+    </div>
+    <p class="hint">📊 差距一目了然</p>
+  </div>
+
+  <!-- Slide 10: Testimonials -->
+  <div class="slide">
+    <span class="slide-number">10</span>
+    <div class="badge badge-rose">真实反馈</div>
+    <p class="section-title" style="margin-bottom:2px;">老师和家长怎么说</p>
+    <p class="subtitle" style="margin-bottom:2px;">听听他们使用后的感受</p>
+    <div class="testimonials">
+      <div class="testimonial-card">
+        <div class="testi-quote">"</div>
+        <div class="testi-text">以前每天写反馈至少要花半小时，还经常不知道写什么。现在用托管助手，30 秒搞定，家长反馈反而更好了！</div>
+        <div class="testi-author">
+          <div class="testi-avatar">👩‍🏫</div>
+          <div><div class="testi-name">李老师</div><div class="testi-role">阳光托管班 · 5 年经验</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testi-quote">"</div>
+        <div class="testi-text">以前总担心孩子在托管班到底学了什么，现在每天都能收到精美的报告，还能看到进步趋势，特别放心！</div>
+        <div class="testi-author">
+          <div class="testi-avatar">👩</div>
+          <div><div class="testi-name">王妈妈</div><div class="testi-role">二年级 · 小明的妈妈</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testi-quote">"</div>
+        <div class="testi-text">成长档案这个功能太棒了，期末发给每个家长一份，看着孩子们这一年的进步，大家都特别感动。</div>
+        <div class="testi-author">
+          <div class="testi-avatar">👨‍🏫</div>
+          <div><div class="testi-name">张校长</div><div class="testi-role">启航托管 · 创办人</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="hint">💬 你也想加入他们吗？</p>
+  </div>
+
+  <!-- Slide 11: Security -->
+  <div class="slide">
+    <span class="slide-number">11</span>
+    <div class="badge badge-emerald">安全承诺</div>
+    <p class="section-title" style="margin-bottom:2px;">数据安全，我们很认真</p>
+    <p class="subtitle" style="margin-bottom:2px;">让家长放心，让老师安心</p>
+    <div class="security-grid">
+      <div class="security-item">
+        <div class="security-icon">🔒</div>
+        <div class="security-title">隐私保护</div>
+        <div class="security-desc">所有数据加密存储，严格保护学生和家长隐私</div>
+      </div>
+      <div class="security-item">
+        <div class="security-icon">👁️</div>
+        <div class="security-title">仅老师可见</div>
+        <div class="security-desc">只有本机构老师可以查看和管理学生信息</div>
+      </div>
+      <div class="security-item">
+        <div class="security-icon">🛡️</div>
+        <div class="security-title">数据加密</div>
+        <div class="security-desc">传输和存储全程加密，防止信息泄露</div>
+      </div>
+      <div class="security-item">
+        <div class="security-icon">🗑️</div>
+        <div class="security-title">随时删除</div>
+        <div class="security-desc">家长可随时申请删除数据，完全掌控个人信息</div>
+      </div>
+    </div>
+    <p class="hint">🛡️ 安全是一切的基础</p>
+  </div>
+
+  <!-- Slide 12: Ending -->
+  <div class="slide">
+    <span class="slide-number">12</span>
+    <div class="badge badge-rose">即将上线</div>
+    <div class="cta-title gradient-text">让每个孩子的进步<br>都被看见</div>
+    <p class="cta-sub">托管助手 · 让托管更省心，让家长更放心</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" style="color:#d97706;">30秒</div><div class="stat-label">每日反馈</div></div>
+      <div class="stat"><div class="stat-num" style="color:#059669;">3项</div><div class="stat-label">核心功能</div></div>
+      <div class="stat"><div class="stat-num" style="color:#be123c;">100%</div><div class="stat-label">家长安心</div></div>
+    </div>
+    <a href="#" class="cta-btn">预约演示 →</a>
+    <p class="hint">产品开发中，敬请期待</p>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">‹</button>
+  <span class="page-info" id="pageInfo">1 / 11</span>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">›</button>
+</div>
+
+<script>
+// Feature examples
+const featureExamples = [
+  { /* 0: 每日学习报告 */
+    html: `
+      <div class="feature-detail-icon">📋</div>
+      <h3 style="margin-bottom:6px;">每日学习报告</h3>
+      <p class="feature-desc" style="margin-bottom:10px;">老师 30 秒勾选，AI 自动生成一张给家长的精美报告卡</p>
+      <div class="report-card">
+        <div class="report-header">
+          <span class="report-student">👦 小明</span>
+          <span class="report-date">2026 年 5 月 28 日</span>
+        </div>
+        <div class="report-subject">
+          <span class="report-subj-name">数学</span>
+          <div class="report-bar"><div class="report-bar-fill" style="width:95%;background:#10b981;">95%</div></div>
+        </div>
+        <div class="report-subject">
+          <span class="report-subj-name">语文</span>
+          <div class="report-bar"><div class="report-bar-fill" style="width:72%;background:#f59e0b;">72%</div></div>
+        </div>
+        <div class="report-subject">
+          <span class="report-subj-name">英语</span>
+          <div class="report-bar"><div class="report-bar-fill" style="width:88%;background:#0284c7;">88%</div></div>
+        </div>
+        <div class="report-comment">
+          💬 数学作业全部正确，解题思路清晰；语文生字听写错了3个，周末可以再练练；英语朗读表现很棒！
+        </div>
+      </div>
+    `
+  },
+  { /* 1: 学习趋势分析 */
+    html: `
+      <div class="feature-detail-icon">📈</div>
+      <h3 style="margin-bottom:6px;">学习趋势分析</h3>
+      <p class="feature-desc" style="margin-bottom:10px;">每周自动汇总，用图表展示进步曲线</p>
+      <div class="chart">
+        <div class="chart-week"><span class="ai-tech-badge">AI 分析</span> 本周正确率对比</div>
+        <div class="chart-row">
+          <span class="chart-label">数学</span>
+          <div class="chart-bar"><div class="chart-bar-fill" style="width:88%;background:#10b981;">88%</div></div>
+          <span style="font-size:18px;color:#10b981;">↑</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-label">语文</span>
+          <div class="chart-bar"><div class="chart-bar-fill" style="width:65%;background:#f59e0b;">65%</div></div>
+          <span style="font-size:18px;color:#b8a894;">→</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-label">英语</span>
+          <div class="chart-bar"><div class="chart-bar-fill" style="width:78%;background:#0284c7;">78%</div></div>
+          <span style="font-size:18px;color:#10b981;">↑</span>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#10b981;"></span>进步</span>
+          <span><span class="legend-dot" style="background:#b8a894;"></span>持平</span>
+          <span style="color:var(--text-light);">相比上周，数学↑12% 英语↑8%</span>
+        </div>
+      </div>
+    `
+  },
+  { /* 2: 专属成长档案 */
+    html: `
+      <div class="feature-detail-icon">📖</div>
+      <h3 style="margin-bottom:6px;">专属成长档案</h3>
+      <p class="feature-desc" style="margin-bottom:10px;">记录孩子的每一步成长，毕业时是最珍贵的礼物</p>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot green"></div>
+          <div class="timeline-date">2026 年 5 月</div>
+          <div class="timeline-title">🏆 荣获"作业之星"</div>
+          <div class="timeline-desc">连续两周作业全勤且正确率高，获得本月"作业之星"称号</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot blue"></div>
+          <div class="timeline-date">2026 年 4 月</div>
+          <div class="timeline-title">📸 春季户外活动</div>
+          <div class="timeline-desc">参加托管班组织的春季户外拓展活动，表现积极</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2026 年 3 月</div>
+          <div class="timeline-title">📝 数学月考进步奖</div>
+          <div class="timeline-desc">数学单元测试成绩从 72 分提升到 85 分，进步明显</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot green"></div>
+          <div class="timeline-date">2026 年 2 月</div>
+          <div class="timeline-title">🎒 新学期入学</div>
+          <div class="timeline-desc">新学期开始，制定学习计划，目标明确</div>
+        </div>
+      </div>
+    `
+  },
+  { /* 3: AI 个性化学习 */
+    html: `
+      <div class="feature-detail-icon">🤖</div>
+      <h3 style="margin-bottom:6px;">AI 个性化学习分析</h3>
+      <p class="feature-desc" style="margin-bottom:10px;">AI 自动分析学习数据，生成专属提升方案</p>
+      <div class="report-card">
+        <div class="report-header">
+          <span class="report-student">👦 小明 · 学习诊断报告</span>
+          <span class="report-date"><span class="ai-tech-badge" style="font-size:12px;">AI 生成</span></span>
+        </div>
+        <div style="padding:8px 0;">
+          <div style="font-size:19px;font-weight:700;margin-bottom:6px;">📊 本周学习概况</div>
+          <div style="display:flex;gap:10px;margin-bottom:10px;">
+            <div style="flex:1;text-align:center;padding:8px;background:#f0fdf4;border-radius:8px;">
+              <div style="font-size:13px;color:var(--text-light);">语文</div>
+              <div style="font-size:22px;font-weight:900;color:#16a34a;">85%</div>
+              <div style="font-size:12px;color:#16a34a;">↑ 提升 13%</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:8px;background:#fef2f2;border-radius:8px;">
+              <div style="font-size:13px;color:var(--text-light);">数学</div>
+              <div style="font-size:22px;font-weight:900;color:#dc2626;">62%</div>
+              <div style="font-size:12px;color:#dc2626;">↓ 需加强</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:8px;background:#f0fdf4;border-radius:8px;">
+              <div style="font-size:13px;color:var(--text-light);">英语</div>
+              <div style="font-size:22px;font-weight:900;color:#16a34a;">92%</div>
+              <div style="font-size:12px;color:#16a34a;">↑ 优秀</div>
+            </div>
+          </div>
+          <div style="font-size:19px;font-weight:700;margin-bottom:4px;">🎯 AI 诊断建议</div>
+          <div style="background:#fef3c7;border-radius:8px;padding:10px 14px;font-size:17px;color:var(--text-sub);line-height:1.6;">
+            <div style="margin-bottom:4px;"><strong style="color:#b45309;">数学</strong> 进位加法是薄弱环节，建议周末重点练习进位计算，推荐每天 5 道进位加法题。</div>
+            <div style="margin-bottom:4px;"><strong style="color:#b45309;">语文</strong> 阅读理解进步明显，继续保持每日阅读习惯。</div>
+            <div><strong style="color:#b45309;">英语</strong> 听说能力出色，可以尝试更高级的绘本阅读。</div>
+          </div>
+          <div style="margin-top:8px;padding:8px 14px;background:#f0fdf4;border-radius:8px;font-size:16px;color:#166534;">
+            💡 AI 建议：小明数学需要重点突破进位加法，预计 2 周内可以提升到 80% 以上
+          </div>
+        </div>
+      </div>
+    `
+  }
+
+];
+function switchFeature(idx) {
+  document.querySelectorAll('.feature-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  document.getElementById('featureDetail').innerHTML = featureExamples[idx].html;
+}
+
+// Initialize default feature
+switchFeature(0);
+
+// AI scenarios
+const scenarios = [
+  {
+    input: '"小明今天数学作业全对，但语文生字听写错了3个，英语朗读表现不错。"',
+    output: '"小明妈妈您好！今天小明的数学作业完成得非常好，全部正确，值得表扬👍<br><br>语文生字听写错了3个，主要集中在"碧、澄、襟"这几个字，周末可以再巩固一下。<br><br>英语朗读表现很棒，声音洪亮、发音标准，继续保持！<br><br>明天我们会针对语文生字做一次复习，请您放心。"'
+  },
+  {
+    input: '"小红今天语文生字全对，数学口算错了2道，需要加强。"',
+    output: '"小红妈妈您好！今天小红语文生字听写全部正确，书写也很工整，进步很大👏<br><br>数学口算练习错了2道，主要是进位加法部分，建议周末多练习一下进位计算。<br><br>整体来看学习态度很认真，主动完成了所有作业，值得表扬！"'
+  },
+  {
+    input: '"小华英语朗读进步很大，数学作业完成较快，但书写有点潦草。"',
+    output: '"小华家长您好！今天特别想表扬小华的英语朗读，比上周自信了很多，发音也更标准了🌟<br><br>数学作业完成速度很快，但书写有些潦草，我已经提醒他注意字迹工整。<br><br>建议在家也适当鼓励他放慢速度，把字写得更漂亮一些。"'
+  },
+  {
+    input: '"小丽今天所有作业都完成了，数学全对，语文阅读有进步。"',
+    output: '"小丽妈妈您好！今天小丽的表现非常棒💪所有作业都按时完成，数学练习全部正确，解题思路也很清晰。<br><br>语文阅读理解题正确率比上周提高了，说明最近的阅读训练有效果。<br><br>小丽还主动帮同学讲解了一道数学题，很有小老师的样子呢！"'
+  }
+];
+
+function switchScenario(idx) {
+  document.querySelectorAll('.ai-scenario-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  document.getElementById('aiInput').textContent = scenarios[idx].input;
+  document.getElementById('aiOutput').innerHTML = scenarios[idx].output;
+}
+
+// Slide navigation
+let current = 0;
+const total = 12;
+
+function updateSlide() {
+  const slider = document.getElementById('slider');
+  slider.style.transform = `translateX(-${current * 100}vw)`;
+  document.getElementById('pageInfo').textContent = `${current + 1} / ${total}`;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === total - 1;
+  document.querySelectorAll('.slide').forEach((s, i) => { s.classList.toggle('active', i === current); });
+}
+
+function changeSlide(delta) {
+  const next = current + delta;
+  if (next < 0 || next >= total) return;
+  current = next;
+  updateSlide();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+});
+
+updateSlide();
+</script>
+</body>
+</html>
